@@ -1,0 +1,15 @@
+# Bibliothèques du projet, aux versions de l'évaluation finale. Python 3.12 ou 3.13.
+# Installation : pip install -r requirements.txt (sur Colab, redémarrer ensuite la session).
+# torch sans GPU (index de PyTorch ci-dessous), pour une installation plus légère sous Linux ;
+# une version 2.14 ou 2.15 suffit, ce qui évite de remplacer celle de Colab.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.14,<2.16
+transformers==5.27.0
+sentence-transformers==6.3.0
+spacy==3.8.21
+thinc==10.0.0
+fr_core_news_md @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_md-3.8.0/fr_core_news_md-3.8.0-py3-none-any.whl
+gensim==4.4.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0

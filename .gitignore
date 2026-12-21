@@ -1,0 +1,21 @@
+# Course datasets, embeddings and models
+/data/
+*.npy
+*.npz
+*.bin
+*.safetensors
+
+# Python environments and generated files
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local tools and secrets
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
