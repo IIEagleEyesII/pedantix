@@ -1,12 +1,5 @@
-"""Agent d'exemple : montre l'interface attendue par evaluer.py, et joue au hasard.
-
-À chaque manche, il propose k mots tirés au hasard parmi les mots des introductions de la
-base qui ont la longueur d'un mot encore caché. Il ne tient compte ni des mots révélés, ni
-des propositions proches, et ne fait aucune recherche dans la base. Il perd donc presque
-toutes ses parties. Sans base (evaluer.py sans --base), il n'a aucun mot à proposer.
-"""
-from pedantix import *
-import random
+"""V2.1: rank guesses by information gain and diversity across article clusters."""
+from pedantix import normalize, revealed_from_start
 import re
 from collections import defaultdict, Counter
 import spacy
@@ -33,13 +26,47 @@ class Agent:
         self.cluster_df, self.lemma_to_idx = self.compute_cluster_df() #lemmas.clusters, M_i,j=count(w_j for articles in cluster) || correspondance lema->idx
         #Information gain
         self.ig = self.compute_information_gain() #information gain of each lemma
-        #self.display_clusters()
-        #V1
-        self.ranking = sorted(
-            self.ig,
-            key=lambda word: (-self.ig[word], word)
-        )
+        self.ranking = self.compute_mmr_ranking(limit=500, lambda_=0.5)
 
+    def compute_mmr_ranking(self, limit=500, lambda_=0.5):
+        """Greedily rank distinct guesses. lambda_=1 recovers the static IG baseline."""
+        if not 0 <= lambda_ <= 1:
+            raise ValueError("lambda_ must be between 0 and 1")
+        if limit <= 0 or not self.ig:
+            return []
+
+        # Alphabetical order makes np.argmax break ties deterministically.
+        words = sorted(self.ig)
+        indices = [self.lemma_to_idx[w] for w in words]
+        M = self.cluster_df[indices].astype(float)
+        norms = np.linalg.norm(M, axis=1, keepdims=True)
+        np.divide(M, norms, out=M, where=norms > 0)
+
+        gain = np.array([self.ig[w] for w in words], dtype=float)
+        if gain.max() > 0:
+            gain /= gain.max()
+
+        # The game treats accent and ligature variants as the same guess.
+        variants = defaultdict(list)
+        for i, word in enumerate(words):
+            variants[normalize(word)].append(i)
+
+        ranking = []
+        available = np.ones(len(words), dtype=bool)
+        max_similarity = np.zeros(len(words))
+        for _ in range(min(limit, len(variants))):
+            # Seed with the highest IG, even for pure diversity (lambda_=0).
+            scores = lambda_ * gain - (1 - lambda_) * max_similarity
+            scores[~available] = -np.inf
+            i = int(np.argmax(scores if ranking else gain))
+            ranking.append(words[i])
+            available[variants[normalize(words[i])]] = False
+
+            # Only compare candidates to the newest selection.
+            similarities = M @ M[i]
+            np.maximum(max_similarity, similarities, out=max_similarity)
+
+        return ranking
 
     def display_clusters(self, cluster_id=None, limit=None):
         """Show the highest global IG among the lemmas of each article and cluster."""
@@ -165,8 +192,8 @@ class Agent:
 
     def compute_article_embeddings(self, base):
         """
-        Computes the embeddings of articles by computing the mean embeddings of its words
-        returns the embedding matrix X and a pageid list st matrix[i] is the embedding of article i
+        Average introduction passage vectors and normalize each article.
+        Return pageids and X, where row i represents pageids[i].
         """
         embeddings = defaultdict(list)
         tmp = {}
@@ -193,13 +220,12 @@ class Agent:
 
         return dict(zip(pageids, labels))
 
-    def new_game(self):
-        # Début d'une partie (facultatif). Ici, la graine du tirage est remise à zéro : le
-        # résultat d'une partie ne dépend ni de l'ordre des parties, ni de --workers.
-        self.rng = random.Random(0)
-
     def next_guesses(self, state, k):
-        proposed = {answer["word"] for r in state["history"] for answer in r["answers"]}
+        proposed = {
+            normalize(answer["word"])
+            for r in state["history"]
+            for answer in r["answers"]
+        }
         guesses = []
         for word in self.ranking:
             norm = normalize(word)
