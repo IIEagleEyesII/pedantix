@@ -1,5 +1,4 @@
 """V2.1: rank guesses by information gain and diversity across article clusters."""
-from sympy.abc import epsilon
 
 from pedantix import normalize, revealed_from_start
 import re
@@ -7,6 +6,8 @@ from collections import defaultdict, Counter
 import spacy
 import numpy as np
 from sklearn.cluster import KMeans
+from scipy.special import softmax
+from scipy.special import entr
 
 # Mots d'au moins 2 lettres (ceux d'une lettre sont révélés d'office), sans chiffres
 WORD_RE = re.compile(r"[^\W\d_]{2,}")
@@ -27,14 +28,79 @@ class Agent:
         self.cluster_df, self.lemma_to_idx = self.compute_cluster_df() #lemmas.clusters, M_i,j=count(w_j for articles in cluster) || correspondance lema->idx
         #Information gain
         self.ig = self.compute_information_gain() #information gain of each lemma
-        self.ranking = self.compute_mmr_ranking(limit=500, lambda_=0.5)
+        self.prepare_mmr()
         self.LEVELS = {"froid": 0.1, "tiède": 0.3, "chaud": 0.5, "brûlant": 0.8}
         self.BETA = 0.25
         self.prior = np.array([
             self.cluster_sizes[k] / len(self.clusters)
             for k in range(len(self.cluster_sizes))
         ])
-        self.initialize_likelihood()
+        self.likelihood = self.initialize_likelihood()
+        self.word_entropy = self.binary_entropy(self.likelihood)
+
+    def exploitation_scores(self, prob, state, gamma=0.25):
+        # Lengths of remaining hidden title words
+        lengths = [
+            t["length"] for t in state["title"]
+            if "length" in t
+        ]
+
+        # Boolean vector indicating matching lengths
+        match = np.isin(self.lengths, lengths)
+
+        # Apply soft length penalty
+        return prob[self.order] * np.where(match, 1.0, gamma)
+
+    def allocate_guesses(self, k):
+        entropy = self.compute_entropy(self.posterior)
+
+        ratio = entropy / self.initial_entropy if self.initial_entropy > 0 else 0
+        ratio = np.clip(ratio, 0, 1)
+
+        n_explore = max(min(2, k), round(k * ratio))
+        n_exploit = k - n_explore
+
+        return n_explore, n_exploit
+
+    def dynamic_information_gain(self):
+        # Marginal probability of each lemma
+        prob = self.likelihood @ self.posterior
+
+        # Marginal entropy
+        H_marginal = self.binary_entropy(prob)
+
+        # Conditional entropy
+        H_conditional = self.word_entropy @ self.posterior
+
+        # Information gain
+        gain = H_marginal - H_conditional
+
+        return np.maximum(gain, 0), prob
+
+    def binary_entropy(self, p):
+        return (entr(p) + entr(1 - p)) / np.log(2)
+
+    def update_beliefs(self, state):
+        log_p = np.log(self.prior)
+        weights = self.feedback_weights(state)
+
+        for word, weight in weights.items():
+            i = self.lemma_to_idx.get(word)
+
+            if i is None:
+                continue
+
+            p = self.likelihood[i]
+
+            if weight == -1:
+                log_p += np.log1p(-p)
+
+            elif weight > 0:
+                log_p += weight * np.log(p)
+
+        self.posterior = softmax(log_p)
+
+        return self.posterior
 
     def initialize_likelihood(self):
         eps = 0.5
@@ -44,7 +110,7 @@ class Agent:
             for k in range(len(self.cluster_sizes))
         ])
 
-        self.likelihood = (self.cluster_df + eps) / (sizes + 2 * eps)
+        return (self.cluster_df + eps) / (sizes + 2 * eps)
 
     def feedback_weights(self, state):
         contributions = self.shared_contributions(state)
@@ -110,46 +176,84 @@ class Agent:
                 active[near["word"]][near["level"]] += 1
         return active
 
+    def prepare_mmr(self):
+        # Deterministic alphabetical ordering
+        self.words = sorted(self.lemma_to_idx)
+        self.lengths = np.array([len(w) for w in self.words])
+        self.order = [self.lemma_to_idx[w] for w in self.words]
 
-    def compute_mmr_ranking(self, limit=500, lambda_=0.5):
-        """Greedily rank distinct guesses. lambda_=1 recovers the static IG baseline."""
+        # L2-normalized cluster frequency profiles
+        M = self.cluster_df[self.order].astype(float)
+        norms = np.linalg.norm(M, axis=1, keepdims=True)
+        self.profiles = M / np.maximum(norms, 1)
+
+        # Group equivalent spelling variants
+        self.variants = defaultdict(list)
+
+        for i, word in enumerate(self.words):
+            self.variants[normalize(word)].append(i)
+
+    def select_guesses(self, gain, prob, state, k, lambda_=0.5):
         if not 0 <= lambda_ <= 1:
             raise ValueError("lambda_ must be between 0 and 1")
-        if limit <= 0 or not self.ig:
+
+        gain = gain[self.order]
+        available = np.ones(len(gain), dtype=bool)
+
+        # Exclude previously proposed words
+        for turn in state["history"]:
+            for answer in turn["answers"]:
+                key = normalize(answer["word"])
+                available[self.variants.get(key, [])] = False
+
+        if not available.any():
             return []
 
-        # Alphabetical order makes np.argmax break ties deterministically.
-        words = sorted(self.ig)
-        indices = [self.lemma_to_idx[w] for w in words]
-        M = self.cluster_df[indices].astype(float)
-        norms = np.linalg.norm(M, axis=1, keepdims=True)
-        np.divide(M, norms, out=M, where=norms > 0)
+        # Normalize information gain
+        best = gain[available].max()
 
-        gain = np.array([self.ig[w] for w in words], dtype=float)
-        if gain.max() > 0:
-            gain /= gain.max()
+        if best > 0:
+            gain /= best
 
-        # The game treats accent and ligature variants as the same guess.
-        variants = defaultdict(list)
-        for i, word in enumerate(words):
-            variants[normalize(word)].append(i)
+        # Allocate exploration and exploitation slots
+        _, n_exploit = self.allocate_guesses(k)
 
-        ranking = []
-        available = np.ones(len(words), dtype=bool)
-        max_similarity = np.zeros(len(words))
-        for _ in range(min(limit, len(variants))):
-            # Seed with the highest IG, even for pure diversity (lambda_=0).
-            scores = lambda_ * gain - (1 - lambda_) * max_similarity
-            scores[~available] = -np.inf
-            i = int(np.argmax(scores if ranking else gain))
-            ranking.append(words[i])
-            available[variants[normalize(words[i])]] = False
+        # Compute exploitation scores
+        target = self.exploitation_scores(prob, state)
 
-            # Only compare candidates to the newest selection.
-            similarities = M @ M[i]
-            np.maximum(max_similarity, similarities, out=max_similarity)
+        guesses = []
+        redundancy = np.zeros(len(gain))
 
-        return ranking
+        for j in range(k):
+            if not available.any():
+                break
+
+            if j < n_exploit:
+                # Exploitation
+                scores = target
+
+            elif not guesses:
+                # First exploratory guess
+                scores = gain
+
+            else:
+                # Exploration through MMR
+                scores = lambda_ * gain - (1 - lambda_) * redundancy
+
+            # Select the best available candidate
+            i = np.argmax(np.where(available, scores, -np.inf))
+
+            word = self.words[i]
+            guesses.append(word)
+
+            # Exclude equivalent variants
+            available[self.variants[normalize(word)]] = False
+
+            # Update redundancy
+            similarities = self.profiles @ self.profiles[i]
+            redundancy = np.maximum(redundancy, similarities)
+
+        return guesses
 
     def display_clusters(self, cluster_id=None, limit=None):
         """Show the highest global IG among the lemmas of each article and cluster."""
@@ -308,22 +412,14 @@ class Agent:
         self.posterior = self.prior.copy()
 
     def next_guesses(self, state, k):
-        proposed = {
-            normalize(answer["word"])
-            for r in state["history"]
-            for answer in r["answers"]
-        }
-        guesses = []
-        for word in self.ranking:
-            norm = normalize(word)
+        if k <= 0 or state.get("over"):
+            return []
 
-            if norm in proposed:
-                continue
+        # Bayesian update
+        self.update_beliefs(state)
 
-            guesses.append(word)
-            proposed.add(norm)
+        # Dynamic information gain and marginal probabilities
+        gain, prob = self.dynamic_information_gain()
 
-            if len(guesses) == k:
-                break
-
-        return guesses
+        # Adaptive exploration and exploitation
+        return self.select_guesses(gain, prob, state, k)
