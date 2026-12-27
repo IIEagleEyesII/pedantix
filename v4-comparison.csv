@@ -1,0 +1,105 @@
+﻿set,pageid,title,v31_won,v31_score,v4_won,v4_score,v31_time_s,v4_time_s
+examples,7331,Thalès,False,100,False,100,0.363,0.506
+examples,4916,Mercure (planète),True,7,True,4,0.049,0.04
+examples,6742,Révolution française,True,27,True,46,0.193,0.517
+examples,4493780,Marie Curie,False,100,True,28,0.355,0.287
+validation,2252009,Android,False,100,False,100,0.361,0.535
+validation,67346,Site web,True,19,True,11,0.129,0.11
+validation,742962,Selena (chanteuse),False,100,False,100,0.384,0.55
+validation,3947438,Électrotechnique,True,43,True,6,0.293,0.052
+validation,79898,Ramayana,True,9,True,7,0.061,0.066
+validation,2324,Portugal,True,31,False,100,0.256,0.601
+validation,36711,Liaison ionique,True,5,True,12,0.035,0.121
+validation,123455,Andrew Carnegie,False,100,True,35,0.366,0.377
+validation,110976,Robert Moses,False,100,False,100,0.383,0.558
+validation,74481,Autochtones d'Amérique,True,22,True,18,0.15,0.19
+validation,6858896,Rituels de fertilité,False,100,False,100,0.354,0.518
+validation,964883,Koweït (ville),False,100,False,100,0.349,0.52
+validation,1653382,Art rupestre,False,100,True,14,0.363,0.141
+validation,45265,Robert Baden-Powell,False,100,False,100,0.364,0.509
+validation,106410,Voïvodine,False,100,False,100,0.392,0.556
+validation,59281,Robert Boyle,False,100,False,100,0.408,0.524
+validation,176732,Philip Glass,False,100,True,31,0.408,0.333
+validation,3973728,Bornéo,True,21,True,25,0.158,0.26
+validation,4906662,Espagne,False,100,True,38,0.391,0.402
+validation,27447,Açores,False,100,False,100,0.357,0.519
+validation,119379,Architecture byzantine,True,33,True,49,0.238,0.527
+validation,14459,Sécurité des systèmes d'information,True,34,True,33,0.241,0.335
+validation,41430,Authentification,True,15,False,100,0.097,0.479
+validation,14499,Golfe du Mexique,True,9,True,4,0.06,0.035
+validation,723464,Héritage (droit),True,30,True,29,0.204,0.272
+validation,8324,Brahman,True,6,True,6,0.04,0.049
+validation,220756,Période Jōmon,False,100,False,100,0.354,0.44
+validation,1138407,Temps,True,10,True,25,0.068,0.196
+validation,34426,Porfirio Díaz,True,28,True,19,0.201,0.15
+validation,5096912,Bali (province),False,100,True,7,0.364,0.05
+validation,137093,Diagnostic (médecine),True,4,True,5,0.029,0.036
+validation,430500,Bateau à vapeur,True,48,False,100,0.373,0.414
+validation,1299408,Bill Gates,True,50,True,18,0.362,0.147
+validation,198339,Walmart,False,100,False,100,0.362,0.422
+validation,4521878,Philosophie occidentale,True,20,True,8,0.136,0.061
+validation,15355,Arc (architecture),False,100,False,100,0.365,0.413
+validation,46399,Pont,False,100,True,33,0.382,0.287
+validation,8686,Louis XIV,True,18,True,38,0.143,0.356
+validation,548907,Mécanisation,True,30,True,14,0.205,0.106
+validation,6147,Noyau atomique,True,9,True,6,0.062,0.047
+validation,4326393,Al-Hussein ibn Ali,True,37,True,23,0.261,0.194
+validation,2673959,Silo (stockage),False,100,False,100,0.357,0.413
+validation,363418,Composition de fonctions,True,6,True,40,0.041,0.311
+validation,52013,Orénoque,True,21,True,14,0.147,0.108
+validation,103687,Everest,False,100,True,50,0.366,0.431
+validation,157310,Mohammad Mossadegh,False,100,False,100,0.38,0.444
+validation,8818,ABBA,False,100,False,100,0.378,0.411
+validation,57963,Sonate,True,20,False,100,0.149,0.41
+validation,86847,Paul von Hindenburg,False,100,True,13,0.416,0.106
+validation,48182,Guerre de Sept Ans,False,100,False,100,0.408,0.415
+validation,209570,Incheon,True,22,True,29,0.175,0.234
+validation,253950,Université de Leyde,False,100,False,100,0.364,0.418
+validation,5741917,Émile Zola,False,100,True,46,0.366,0.394
+validation,25039,Chloroplaste,True,16,True,3,0.107,0.022
+validation,150917,Étoile de mer,True,3,True,3,0.02,0.022
+validation,106520,Îles Mariannes du Nord,False,100,True,11,0.358,0.085
+validation,90258,Sulfate,True,23,True,18,0.159,0.136
+validation,3116183,Religion,True,4,True,5,0.028,0.04
+validation,129929,Tate Modern,False,100,True,24,0.386,0.194
+validation,36978,Petit Nuage de Magellan,True,11,True,7,0.078,0.055
+validation,4986,Liberia,False,100,True,16,0.378,0.132
+validation,1211134,Diospyros,False,100,False,100,0.354,0.408
+validation,6873847,Empire byzantin,True,10,True,13,0.075,0.111
+validation,148347,Histoire de la Russie,True,4,True,5,0.029,0.038
+validation,6318459,Brosse (outil),False,100,False,100,0.437,0.405
+validation,767,Carbone,True,3,True,34,0.029,0.277
+validation,8108,Érosion,True,27,True,18,0.246,0.145
+validation,490219,Guerre soviéto-polonaise,False,100,True,12,0.358,0.099
+validation,1979014,Guerre de Livonie,False,100,True,19,0.395,0.157
+validation,71736,Îles Malouines,False,100,False,100,0.403,0.411
+validation,445254,Mer d'Okhotsk,True,41,False,100,0.304,0.403
+validation,1536463,Azerbaïdjan,True,20,True,9,0.152,0.068
+validation,976083,Plateau tibétain,True,28,True,5,0.222,0.039
+validation,315790,Détroit de Malacca,False,100,True,33,0.408,0.271
+validation,232442,Nouvelle-Bretagne,True,25,False,100,0.191,0.409
+validation,52,Arabie saoudite,True,17,True,16,0.133,0.13
+validation,210169,Université de Virginie,True,21,True,14,0.157,0.112
+validation,114263,Camillo Cavour,False,100,True,29,0.407,0.245
+validation,1610915,Tempête de sable,True,37,True,33,0.282,0.272
+validation,3146685,Cristiano Ronaldo,False,100,False,100,0.434,0.46
+validation,52896,Francis Drake,False,100,False,100,0.385,0.42
+validation,32907,Al-Khwârizmî,False,100,False,100,0.394,0.416
+validation,552633,Pacte international relatif aux droits civils et politiques,False,100,False,100,0.391,0.434
+validation,50961,Oran,False,100,False,100,0.39,0.41
+validation,423179,Râmakrishna,True,12,False,100,0.087,0.4
+validation,3252248,Facebook,False,100,False,100,0.413,0.434
+validation,4994,Togo,True,28,True,7,0.235,0.059
+validation,22918,Platine,True,25,True,3,0.185,0.025
+validation,6612511,Adoption,True,39,True,41,0.322,0.366
+validation,164130,Concert,True,13,True,24,0.1,0.193
+validation,27943,Thomas Malthus,False,100,False,100,0.429,0.424
+validation,31900,Brisbane,True,45,True,20,0.386,0.167
+validation,1185488,Prairie (Amérique du Nord),True,30,True,8,0.244,0.064
+validation,14927,Lynx,False,100,False,100,0.395,0.415
+validation,1182883,Production d'électricité,True,9,True,6,0.065,0.046
+validation,144027,Cumin,True,46,True,15,0.352,0.114
+validation,92688,Vishnouisme,True,5,True,3,0.035,0.022
+validation,7810,Richard Feynman,False,100,False,100,0.413,0.429
+validation,6863,Népalais,True,28,True,29,0.213,0.236
+validation,49774,Anne Frank,False,100,True,34,0.43,0.284
