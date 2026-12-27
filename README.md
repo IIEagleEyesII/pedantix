@@ -24,8 +24,23 @@ Keep the course-provided `data/` directory in the project root. It is excluded f
 
 With the data in place, run `python pedantix.py` to play with proximity hints or `python test_agent.py` to run the agent's initialization and print diagnostics.
 
-## Agent progress
+## V5 agent
 
-`AtoiniNya/agent.py` extracts lemmas with spaCy, counts document frequencies, averages E5 passage embeddings for each introduction and groups the normalized article vectors into 50 clusters using K-means.
+`AtoiniNya/agent_v5.py` is the standalone submission agent. It combines Bayesian topic updates with two retrieval rankings, one for introductions and one for passages. It also searches visible passages for candidate titles that match the order and lengths of missing words.
 
-Guess selection is still under development. The current `next_guesses` method references the starter agent's `self.words`, which the new initializer no longer creates. Use `agent_exemple.py` for a playable baseline.
+Run the unit tests and the course examples from the project root.
+
+```sh
+python -m unittest test_agent_v5
+python evaluer.py AtoiniNya/agent_v5.py --articles exemples.json --base data/base
+```
+
+The validation driver uses the course evaluator and the same sampling seeds as the report. Choose a fresh output filename for each run.
+
+```sh
+python reproduce_v5.py development --output development.json
+python reproduce_v5.py additional --output additional.json
+python reproduce_v5.py confirmation --output confirmation.json
+```
+
+Use `--without-windows` to disable the ordered title search, or `--agent AtoiniNya/agent_v44.py` to run the earlier version on the same sample. The development summary excludes the four example games.
